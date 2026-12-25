@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>گرێبەستە بەسەرچووەکان - IRON GYM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Vazirmatn', 'sans-serif'] },
+                    colors: {
+                        darkbg: '#070b14',
+                        cardbg: 'rgba(15, 23, 42, 0.75)',
+                        neonBlue: '#38bdf8',
+                        neonCyan: '#22d3ee',
+                        neonGreen: '#10b981',
+                        neonRed: '#f43f5e'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #070b14;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+                radial-gradient(at 50% 50%, rgba(34, 211, 238, 0.05) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: #f8fafc;
+            font-family: 'Vazirmatn', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .glass {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .glass-hover:hover {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.2);
+            transform: translateY(-4px);
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+
+        input, select, textarea { color-scheme: dark; }
+
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* WATERMARK */
+        .watermark-bg {
+            position: relative;
+            isolation: isolate;
+        }
+        .watermark-bg::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: url('https://raw.githubusercontent.com/farzadkhdr/systam-qaha/main/C806206E-DEE2-4A4D-BD82-08BD6D6563E8.jpeg');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: cover;
+            opacity: 0.10;
+            pointer-events: none;
+            z-index: 0;
+            border-radius: 1rem;
+        }
+        .watermark-bg > * {
+            position: relative;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-neonBlue selection:text-slate-900">
+
+    <div id="toast-container" class="fixed top-5 left-5 z-[100] flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- HEADER -->
+    <header class="glass sticky top-0 z-30 border-b border-slate-800/80 px-4 sm:px-8 py-3.5">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center overflow-hidden">
+                    <i class="fa-solid fa-dumbbell text-lg text-neonBlue"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-white leading-tight">IRON GYM</h1>
+                    <p class="text-xs text-slate-400">گرێبەستە بەسەرچووەکان</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="fetchExpiredFromFirebase(true)" class="flex items-center gap-2 bg-slate-800/90 hover:bg-neonBlue hover:text-slate-950 text-slate-200 px-3.5 py-2 rounded-xl border border-slate-700 transition-all text-sm font-medium">
+                    <i class="fa-solid fa-rotate text-xs"></i>
+                    <span class="hidden sm:inline">نوێکردنەوە</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-8 py-8">
+
+        <!-- ALERTS SECTION ONLY -->
+        <section class="watermark-bg fade-in">
+            <div class="glass rounded-3xl p-6 border border-slate-700/60 overflow-hidden">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-rose-500/20 flex items-center justify-center text-neonRed">
+                        <i class="fa-solid fa-bell text-base"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-white">ئاگاداری تەواوبوونی گرێبەست</h2>
+                        <p id="alerts-count-text" class="text-xs text-slate-400">داتا لە Firebase ەوە دەخوێندرێتەوە...</p>
+                    </div>
+                </div>
+
+                <div id="alerts-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- Filled via JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const FIREBASE_URL = 'https://qaha-153cb-default-rtdb.firebaseio.com';
+        let firebaseExpired = [];
+
+        function formatPhoneForWhatsApp(phone) {
+            if (!phone) return '';
+            let clean = phone.replace(/[^0-9]/g, '');
+            if (clean.startsWith('07')) {
+                clean = '964' + clean.substring(1);
+            } else if (clean.startsWith('7')) {
+                clean = '964' + clean;
+            }
+            return clean;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-500/90 border-emerald-400 text-white',
+                error: 'bg-rose-500/90 border-rose-400 text-white',
+                info: 'bg-sky-500/90 border-sky-400 text-white'
+            };
+            const icons = { success: 'fa-circle-check', error: 'fa-circle-exclamation', info: 'fa-circle-info' };
+            toast.className = `${colors[type]} border px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 text-sm font-medium fade-in pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]} text-sm"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        async function fetchExpiredFromFirebase(showNotification = false) {
+            const grid = document.getElementById('alerts-grid');
+            const countText = document.getElementById('alerts-count-text');
+            grid.innerHTML = `
+                <div class="col-span-full py-16 text-center text-slate-400">
+                    <i class="fa-solid fa-spinner fa-spin text-4xl text-neonBlue mb-3 block"></i>
+                    <p class="text-sm">داتا لە Firebase ەوە دەخوێندرێتەوە...</p>
+                </div>
+            `;
+
+            try {
+                const res = await fetch(`${FIREBASE_URL}/expired.json`);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+
+                if (!data) {
+                    firebaseExpired = [];
+                } else {
+                    const arr = Array.isArray(data) ? data : Object.values(data);
+                    firebaseExpired = arr.map((item, i) => ({
+                        id: item.id || ('fb_' + i),
+                        name: item.name || item.playerName || 'بێ ناو',
+                        phone: item.phone || '',
+                        startDate: item.startDate || item.start_date || '',
+                        endDate: item.endDate || item.end_date || '',
+                        fee: Number(item.fee || item.amount || 0),
+                        paid: Number(item.paid || 0)
+                    }));
+                }
+
+                renderAlerts();
+                if (showNotification) showToast('داتا نوێکرایەوە', 'success');
+            } catch (err) {
+                console.error('Firebase fetch error:', err);
+                countText.textContent = 'هەڵە لە خوێندنەوەی داتا';
+                grid.innerHTML = `
+                    <div class="col-span-full py-16 text-center text-rose-400">
+                        <i class="fa-solid fa-triangle-exclamation text-4xl mb-3 block"></i>
+                        <p class="text-sm font-medium">هەڵە لە پەیوەندی بە Firebase</p>
+                        <p class="text-xs text-slate-500 mt-1">${err.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderAlerts() {
+            const grid = document.getElementById('alerts-grid');
+            const countText = document.getElementById('alerts-count-text');
+            grid.innerHTML = '';
+
+            if (firebaseExpired.length === 0) {
+                countText.textContent = 'هیچ گرێبەستێکی بەسەرچوو نییە';
+                grid.innerHTML = `
+                    <div class="col-span-full py-16 text-center text-slate-400">
+                        <i class="fa-solid fa-circle-check text-4xl text-neonGreen mb-3 block"></i>
+                        <p class="text-lg font-medium text-white">هیچ گرێبەستێکی بەسەرچوو نییە!</p>
+                        <p class="text-sm">هەموو گرێبەستەکان چالاکن.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            countText.textContent = `کۆی گرێبەستی بەسەرچوو: ${firebaseExpired.length}`;
+
+            firebaseExpired.forEach(p => {
+                const waPhone = formatPhoneForWhatsApp(p.phone);
+                const msg = `سڵاو بەڕێز ${p.name}،\nئاگادارتان دەکەینەوە کە ماوەی گرێبەستەکەتان لە (IRON GYM) تەواو بووە.\nڕێکەوتی دەستپێکردن: ${p.startDate}\nڕێکەوتی کۆتاییهاتن: ${p.endDate}\nبۆ نوێکردنەوە سەردانی هۆڵەکەمان بکەن. بەخێربێن!`;
+                const waUrl = waPhone ? `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}` : '#';
+
+                grid.innerHTML += `
+                    <div class="bg-slate-900/80 border border-rose-500/30 rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-rose-500/60 transition-all">
+                        <div>
+                            <div class="flex items-start justify-between gap-2 mb-3">
+                                <h3 class="font-bold text-lg text-white">${p.name}</h3>
+                                <span class="bg-rose-500/20 text-neonRed text-xs font-bold px-2.5 py-1 rounded-full shrink-0">بەسەرچووە</span>
+                            </div>
+                            <div class="space-y-1.5 text-sm text-slate-300">
+                                <p><i class="fa-solid fa-phone ml-2 text-slate-500 text-xs"></i> <span dir="ltr">${p.phone || 'نییە'}</span></p>
+                                <p><i class="fa-solid fa-calendar-check ml-2 text-slate-500 text-xs"></i> دەستپێکردن: ${p.startDate || '-'}</p>
+                                <p class="text-neonRed font-medium"><i class="fa-solid fa-calendar-xmark ml-2 text-xs"></i> تەواوبوون: ${p.endDate || '-'}</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 pt-2 border-t border-slate-800">
+                            ${waPhone 
+                                ? `<a href="${waUrl}" target="_blank" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl text-sm transition-all flex items-center justify-center gap-1.5">
+                                    <i class="fa-brands fa-whatsapp text-base"></i> واتسئەپ
+                                   </a>`
+                                : `<button disabled class="flex-1 bg-slate-800 text-slate-500 py-2.5 rounded-xl text-xs cursor-not-allowed">ژمارە نییە</button>`
+                            }
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            fetchExpiredFromFirebase();
+            setInterval(() => fetchExpiredFromFirebase(), 60000);
+        });
+    </script>
+</body>
+</html>
